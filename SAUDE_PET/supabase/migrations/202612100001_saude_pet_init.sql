@@ -20,13 +20,14 @@ create table if not exists public.pets (
   notes text,
   photo_path text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint pets_id_owner_unique unique (id, owner_id)
 );
 
 create table if not exists public.health_records (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
-  pet_id uuid not null references public.pets(id) on delete cascade,
+  pet_id uuid not null,
   record_type text not null check (record_type in ('symptom','vaccination','medication','consultation','weight','note')),
   title text not null check (char_length(title) between 1 and 120),
   description text,
@@ -35,9 +36,6 @@ create table if not exists public.health_records (
   constraint health_records_pet_owner_fk foreign key (pet_id, owner_id)
     references public.pets(id, owner_id) on delete cascade
 );
-
-alter table public.pets
-  add constraint pets_id_owner_unique unique (id, owner_id);
 
 create table if not exists public.reminders (
   id uuid primary key default gen_random_uuid(),
